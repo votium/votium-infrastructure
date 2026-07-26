@@ -1,0 +1,10 @@
+├── namespaces/
+├── ingress/
+├── storage/
+├── network-policies/
+├── rbac/
+├── resource-quotas/
+├── limit-ranges/
+├── config/
+├── monitoring/
+└── manifests/

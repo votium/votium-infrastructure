@@ -1,0 +1,70 @@
+# ---------------------------------------------------------------------------
+# Networking outputs
+# ---------------------------------------------------------------------------
+output "vpc_id" {
+  description = "ID de la VPC"
+  value       = module.networking.vpc_id
+}
+
+output "vpc_cidr" {
+  description = "CIDR de la VPC"
+  value       = module.networking.vpc_cidr
+}
+
+output "public_subnet_ids" {
+  description = "Lista de IDs de subnets públicas"
+  value       = module.networking.public_subnet_ids
+}
+
+output "private_subnet_ids" {
+  description = "Lista de IDs de subnets privadas"
+  value       = module.networking.private_subnet_ids
+}
+
+output "public_subnet_cidrs" {
+  description = "Lista de CIDR de subnets públicas"
+  value       = module.networking.public_subnet_cidrs
+}
+
+output "private_subnet_cidrs" {
+  description = "Lista de CIDR de subnets privadas"
+  value       = module.networking.private_subnet_cidrs
+}
+
+output "availability_zones" {
+  description = "Zonas de disponibilidad utilizadas"
+  value       = module.networking.availability_zones
+}
+
+# ---------------------------------------------------------------------------
+# Security Group outputs
+# ---------------------------------------------------------------------------
+output "alb_security_group_id" {
+  description = "ID del Security Group del ALB"
+  value       = module.security_groups.alb_security_group_id
+}
+
+output "eks_cluster_security_group_id" {
+  description = "ID del Security Group del plano de control EKS"
+  value       = module.security_groups.eks_cluster_security_group_id
+}
+
+output "eks_nodes_security_group_id" {
+  description = "ID del Security Group de nodos EKS"
+  value       = module.security_groups.eks_nodes_security_group_id
+}
+
+output "bastion_security_group_id" {
+  description = "ID del Security Group del bastion host (vacío si no configurado)"
+  value       = try(module.security_groups.bastion_security_group_id, null)
+}
+
+output "internal_security_group_id" {
+  description = "ID del Security Group de comunicación interna"
+  value       = module.security_groups.internal_security_group_id
+}
+
+output "rds_security_group_id" {
+  description = "ID del Security Group de RDS"
+  value       = module.security_groups.rds_security_group_id
+}

@@ -1,3 +1,8 @@
+# Kubernetes — estructura planificada
+
+Los siguientes directorios corresponden a la estructura de manifiestos Kubernetes prevista,
+pero aún no contienen implementación. Se crearán cuando se implemente el clúster EKS.
+
 ├── namespaces/
 ├── ingress/
 ├── storage/

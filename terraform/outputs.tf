@@ -68,3 +68,16 @@ output "rds_security_group_id" {
   description = "ID del Security Group de RDS"
   value       = module.security_groups.rds_security_group_id
 }
+
+# ---------------------------------------------------------------------------
+# ECR outputs
+# ---------------------------------------------------------------------------
+output "ecr_repository_urls" {
+  description = "URLs completas de los repositorios ECR por componente"
+  value       = module.ecr.repository_urls
+}
+
+output "ecr_repository_arns" {
+  description = "ARNs de los repositorios ECR por componente"
+  value       = module.ecr.repository_arns
+}

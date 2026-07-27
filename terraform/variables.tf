@@ -69,3 +69,28 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+# ---------------------------------------------------------------------------
+# ECR variables
+# ---------------------------------------------------------------------------
+variable "ecr_repositories" {
+  description = "Mapa de repositorios ECR a crear (clave = nombre corto, valor = descripción)"
+  type        = map(string)
+  default = {
+    frontend   = "Frontend application"
+    backend    = "Backend API"
+    chaincodes = "Hyperledger Fabric chaincodes"
+  }
+}
+
+variable "ecr_image_retention_count" {
+  description = "Número máximo de imágenes etiquetadas a conservar por repositorio ECR"
+  type        = number
+  default     = 10
+}
+
+variable "ecr_force_delete" {
+  description = "Permitir eliminación forzada de repositorios ECR aunque contengan imágenes"
+  type        = bool
+  default     = false
+}

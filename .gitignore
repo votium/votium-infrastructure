@@ -26,3 +26,6 @@ terraform.rc
 *.swo
 *~
 .DS_Store
+
+# Agents
+plans/

@@ -22,3 +22,16 @@ module "security_groups" {
   name_prefix          = local.name_prefix
   common_tags          = local.common_tags
 }
+
+module "ecr" {
+  source = "./modules/ecr"
+
+  name_prefix          = local.name_prefix
+  common_tags          = local.common_tags
+  repositories         = var.ecr_repositories
+  image_tag_mutability = "IMMUTABLE"
+  scan_on_push         = true
+  encryption_type      = "AES256"
+  force_delete         = var.ecr_force_delete
+  retention_count      = var.ecr_image_retention_count
+}

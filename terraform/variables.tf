@@ -94,3 +94,60 @@ variable "ecr_force_delete" {
   type        = bool
   default     = false
 }
+
+# ---------------------------------------------------------------------------
+# EKS variables
+# ---------------------------------------------------------------------------
+variable "eks_cluster_version" {
+  description = "Versión de Kubernetes para el clúster EKS"
+  type        = string
+  default     = "1.31"
+}
+
+variable "eks_cluster_name" {
+  description = "Nombre personalizado para el clúster EKS (si es null, se genera automáticamente)"
+  type        = string
+  default     = null
+}
+
+variable "eks_node_instance_types" {
+  description = "Lista de tipos de instancia para los nodos workers EKS"
+  type        = list(string)
+  default     = ["m7i-flex.large"]
+}
+
+variable "eks_node_desired_size" {
+  description = "Número deseado de nodos workers"
+  type        = number
+  default     = 2
+}
+
+variable "eks_node_min_size" {
+  description = "Número mínimo de nodos workers"
+  type        = number
+  default     = 2
+}
+
+variable "eks_node_max_size" {
+  description = "Número máximo de nodos workers"
+  type        = number
+  default     = 4
+}
+
+variable "eks_endpoint_public_access" {
+  description = "Habilitar acceso público al endpoint de la API de Kubernetes"
+  type        = bool
+  default     = true
+}
+
+variable "eks_endpoint_private_access" {
+  description = "Habilitar acceso privado al endpoint de la API de Kubernetes"
+  type        = bool
+  default     = true
+}
+
+variable "eks_public_access_cidrs" {
+  description = "Lista de CIDR permitidos para acceso público al endpoint de la API"
+  type        = list(string)
+  default     = []
+}

@@ -3,7 +3,7 @@ export
 
 ENV ?= development
 
-.PHONY: init plan apply destroy validate lint bootstrap cleanup
+.PHONY: init plan apply destroy validate lint bootstrap cleanup kubeconfig
 
 init:
 	scripts/init.sh
@@ -28,3 +28,6 @@ bootstrap:
 
 cleanup:
 	scripts/cleanup.sh
+
+kubeconfig:
+	scripts/kubeconfig.sh

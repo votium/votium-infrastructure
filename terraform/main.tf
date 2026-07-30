@@ -36,22 +36,30 @@ module "ecr" {
   retention_count      = var.ecr_image_retention_count
 }
 
-module "eks" {
-  source = "./modules/eks"
+# module "eks" {
+#   source = "./modules/eks"
 
-  name_prefix               = local.name_prefix
-  common_tags               = local.common_tags
-  vpc_id                    = module.networking.vpc_id
-  private_subnet_ids        = module.networking.private_subnet_ids
-  cluster_security_group_id = module.security_groups.eks_cluster_security_group_id
-  node_security_group_id    = module.security_groups.eks_nodes_security_group_id
-  cluster_version           = var.eks_cluster_version
-  node_instance_types       = var.eks_node_instance_types
-  node_desired_size         = var.eks_node_desired_size
-  node_min_size             = var.eks_node_min_size
-  node_max_size             = var.eks_node_max_size
-  endpoint_public_access    = var.eks_endpoint_public_access
-  endpoint_private_access   = var.eks_endpoint_private_access
-  public_access_cidrs       = var.eks_public_access_cidrs
-  cluster_name              = var.eks_cluster_name
+#   name_prefix               = local.name_prefix
+#   common_tags               = local.common_tags
+#   vpc_id                    = module.networking.vpc_id
+#   private_subnet_ids        = module.networking.private_subnet_ids
+#   cluster_security_group_id = module.security_groups.eks_cluster_security_group_id
+#   node_security_group_id    = module.security_groups.eks_nodes_security_group_id
+#   cluster_version           = var.eks_cluster_version
+#   node_instance_types       = var.eks_node_instance_types
+#   node_desired_size         = var.eks_node_desired_size
+#   node_min_size             = var.eks_node_min_size
+#   node_max_size             = var.eks_node_max_size
+#   endpoint_public_access    = var.eks_endpoint_public_access
+#   endpoint_private_access   = var.eks_endpoint_private_access
+#   public_access_cidrs       = var.eks_public_access_cidrs
+#   cluster_name              = var.eks_cluster_name
+# }
+
+module "github_actions_iam" {
+  source = "./modules/github-actions-iam"
+
+  name_prefix                 = local.name_prefix
+  common_tags                 = local.common_tags
+  github_actions_repositories = var.github_actions_repositories
 }

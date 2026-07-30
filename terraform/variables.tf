@@ -151,3 +151,22 @@ variable "eks_public_access_cidrs" {
   type        = list(string)
   default     = []
 }
+
+# ---------------------------------------------------------------------------
+# GitHub Actions IAM variables
+# ---------------------------------------------------------------------------
+variable "github_actions_repositories" {
+  description = "Configuración de repositorios GitHub para OIDC federation con AWS"
+  type = map(object({
+    org    = string
+    repo   = string
+    branch = string
+  }))
+  default = {
+    votium-api = {
+      org    = "votium"
+      repo   = "votium-api"
+      branch = "develop"
+    }
+  }
+}

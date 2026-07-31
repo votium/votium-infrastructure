@@ -3,7 +3,7 @@ export
 
 ENV ?= development
 
-.PHONY: init plan apply destroy validate lint bootstrap cleanup kubeconfig
+.PHONY: init plan apply destroy validate lint bootstrap cleanup kubeconfig k8s-apply k8s-delete k8s-validate k8s-status
 
 init:
 	scripts/init.sh
@@ -31,3 +31,15 @@ cleanup:
 
 kubeconfig:
 	scripts/kubeconfig.sh
+
+k8s-apply:
+	scripts/k8s-apply.sh
+
+k8s-delete:
+	scripts/k8s-delete.sh
+
+k8s-validate:
+	scripts/k8s-validate.sh
+
+k8s-status:
+	scripts/k8s-status.sh

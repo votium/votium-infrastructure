@@ -101,7 +101,7 @@ variable "ecr_force_delete" {
 variable "eks_cluster_version" {
   description = "Versión de Kubernetes para el clúster EKS"
   type        = string
-  default     = "1.31"
+  default     = "1.35"
 }
 
 variable "eks_cluster_name" {

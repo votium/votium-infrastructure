@@ -16,6 +16,9 @@ terraform.rc
 *.tfvars
 !*.tfvars.example
 
+# Terraform plan files (generated artifacts)
+*.tfplan
+
 # Environment variables
 .env
 

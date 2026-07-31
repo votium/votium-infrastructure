@@ -104,6 +104,21 @@ resource "aws_eks_node_group" "this" {
 }
 
 # ---------------------------------------------------------------------------
+# Amazon VPC CNI addon — soporte nativo de NetworkPolicies (eBPF)
+# ---------------------------------------------------------------------------
+resource "aws_eks_addon" "vpc_cni" {
+  cluster_name                = aws_eks_cluster.this.name
+  addon_name                  = "vpc-cni"
+  resolve_conflicts_on_update = "PRESERVE"
+
+  configuration_values = jsonencode({
+    enableNetworkPolicy = "true"
+  })
+
+  depends_on = [aws_eks_node_group.this]
+}
+
+# ---------------------------------------------------------------------------
 # OIDC Provider para IRSA
 # ---------------------------------------------------------------------------
 resource "aws_iam_openid_connect_provider" "this" {

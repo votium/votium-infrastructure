@@ -9,11 +9,16 @@ resource "aws_ecr_repository" "this" {
   for_each = var.repositories
 
   name                 = local.repository_names[each.key]
-  image_tag_mutability = var.image_tag_mutability
+  image_tag_mutability = "IMMUTABLE_WITH_EXCLUSION"
   force_delete         = var.force_delete
 
+  image_tag_mutability_exclusion_filter {
+    filter      = "latest"
+    filter_type = "WILDCARD"
+  }
+
   image_scanning_configuration {
-    scan_on_push = var.scan_on_push
+    scan_on_push = true
   }
 
   encryption_configuration {

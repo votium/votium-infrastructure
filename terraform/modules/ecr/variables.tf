@@ -17,7 +17,7 @@ variable "repositories" {
 variable "image_tag_mutability" {
   description = "Mutabilidad de etiquetas: IMMUTABLE o MUTABLE"
   type        = string
-  default     = "IMMUTABLE"
+  default     = "IMMUTABLE_WITH_EXCLUSION_FILTER"
 }
 
 variable "scan_on_push" {

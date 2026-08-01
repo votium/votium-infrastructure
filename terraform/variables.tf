@@ -80,6 +80,7 @@ variable "ecr_repositories" {
     frontend   = "Frontend application"
     backend    = "Backend API"
     chaincodes = "Hyperledger Fabric chaincodes"
+    postgres   = "PostgreSQL database"
   }
 }
 

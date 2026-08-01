@@ -14,7 +14,7 @@ kubernetes/
 ├── ingress/                   # Componentes de comunicación de entrada (reservado)
 ├── frontend/                  # Componentes del frontend (reservado)
 ├── backend/                   # Componentes del backend (reservado)
-├── database/                  # PostgreSQL (reservado)
+├── database/                  # PostgreSQL: StatefulSet + Service headless
 └── hyperledger-fabric/        # Red Hyperledger Fabric (reservado)
 ```
 

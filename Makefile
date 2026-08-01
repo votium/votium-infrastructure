@@ -3,7 +3,7 @@ export
 
 ENV ?= development
 
-.PHONY: init plan apply destroy validate lint bootstrap cleanup kubeconfig k8s-apply k8s-delete k8s-validate k8s-status
+.PHONY: init plan apply destroy validate lint bootstrap cleanup kubeconfig k8s-apply k8s-delete k8s-validate k8s-status k8s-db-secret ecr-push-postgres
 
 init:
 	scripts/init.sh
@@ -43,3 +43,9 @@ k8s-validate:
 
 k8s-status:
 	scripts/k8s-status.sh
+
+k8s-db-secret:
+	scripts/k8s-db-secret.sh
+
+ecr-push-postgres:
+	scripts/ecr-push-postgres.sh

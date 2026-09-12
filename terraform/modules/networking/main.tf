@@ -108,6 +108,40 @@ resource "aws_route_table_association" "private" {
 }
 
 # ---------------------------------------------------------------------------
+# NAT Gateway - egress a internet desde subnets privadas
+# ---------------------------------------------------------------------------
+resource "aws_eip" "nat" {
+  count = var.enable_nat_gateway ? (var.nat_gateway_per_az ? length(var.availability_zones) : 1) : 0
+
+  domain = "vpc"
+
+  tags = merge(var.common_tags, {
+    Name = "${var.name_prefix}-nat-eip-${count.index}"
+  })
+}
+
+resource "aws_nat_gateway" "this" {
+  count = var.enable_nat_gateway ? (var.nat_gateway_per_az ? length(var.availability_zones) : 1) : 0
+
+  allocation_id = aws_eip.nat[count.index].id
+  subnet_id     = aws_subnet.public[count.index].id
+
+  tags = merge(var.common_tags, {
+    Name = "${var.name_prefix}-nat-${count.index}"
+  })
+
+  depends_on = [aws_internet_gateway.this]
+}
+
+resource "aws_route" "private_nat_gateway" {
+  count = var.enable_nat_gateway ? local.az_count : 0
+
+  route_table_id         = aws_route_table.private[count.index].id
+  destination_cidr_block = "0.0.0.0/0"
+  nat_gateway_id         = aws_nat_gateway.this[var.nat_gateway_per_az ? count.index : 0].id
+}
+
+# ---------------------------------------------------------------------------
 # Data source: región actual
 # ---------------------------------------------------------------------------
 data "aws_region" "current" {}

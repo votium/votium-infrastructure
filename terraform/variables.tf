@@ -46,6 +46,18 @@ variable "enable_vpn_gateway" {
   default     = false
 }
 
+variable "enable_nat_gateway" {
+  description = "Habilitar NAT Gateway(s) para egress a Internet desde subnets privadas"
+  type        = bool
+  default     = false
+}
+
+variable "nat_gateway_per_az" {
+  description = "Desplegar un NAT Gateway por AZ (alta disponibilidad) en lugar de uno único"
+  type        = bool
+  default     = false
+}
+
 variable "enable_flow_logs" {
   description = "Habilitar VPC Flow Logs"
   type        = bool

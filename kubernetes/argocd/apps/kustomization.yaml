@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# AppProject + Applications de Argo CD. Se aplica en un paso SEPARADO del installer
+# (las CRDs que definen estos kinds se crean con kubernetes/argocd/kustomization.yaml
+# y hay que esperar a que estén establecidas antes; ver scripts/argo-bootstrap.sh).
+resources:
+  - votium-project.yaml
+  - app-infra.yaml
+  - app-backend.yaml
+  - app-database.yaml

@@ -47,3 +47,13 @@ output "s3_gateway_endpoint_id" {
   description = "ID del VPC Endpoint para S3 (Gateway)"
   value       = aws_vpc_endpoint.s3.id
 }
+
+output "nat_gateway_ids" {
+  description = "IDs de los NAT Gateways (vacío si deshabilitados)"
+  value       = aws_nat_gateway.this[*].id
+}
+
+output "nat_gateway_enabled" {
+  description = "Indica si el egress por NAT a internet está habilitado"
+  value       = var.enable_nat_gateway
+}

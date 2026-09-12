@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: votium-argocd
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argoproj.io
+  labels:
+    app.kubernetes.io/name: votium
+    app.kubernetes.io/part-of: votium
+    app.kubernetes.io/component: argocd
+spec:
+  project: votium
+  source:
+    repoURL: https://github.com/votium/votium-infrastructure.git
+    targetRevision: develop
+    path: kubernetes/argocd
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
+      allowEmpty: false
+    syncOptions:
+      - CreateNamespace=true
+      - PruneLast=true

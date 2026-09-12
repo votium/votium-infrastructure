@@ -6,6 +6,8 @@ module "networking" {
   public_subnet_cidrs      = var.public_subnet_cidrs
   private_subnet_cidrs     = var.private_subnet_cidrs
   enable_vpn_gateway       = var.enable_vpn_gateway
+  enable_nat_gateway       = var.enable_nat_gateway
+  nat_gateway_per_az       = var.nat_gateway_per_az
   enable_flow_logs         = var.enable_flow_logs
   flow_logs_retention_days = var.flow_logs_retention_days
   name_prefix              = local.name_prefix

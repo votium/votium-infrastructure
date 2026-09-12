@@ -17,6 +17,7 @@ Infraestructura como código para el sistema de votación electrónica **Votium*
 - [Comandos disponibles](#comandos-disponibles)
 - [Flujo de trabajo básico](#flujo-de-trabajo-básico)
 - [Infraestructura implementada](#infraestructura-implementada)
+- [GitOps con Argo CD](#gitops-con-argo-cd)
 - [Documentación](#documentación)
 - [Convenciones](#convenciones)
 - [Roadmap](#roadmap)
@@ -48,7 +49,7 @@ graph TB
     end
 ```
 
-Actualmente la infraestructura cuenta con **red (VPC)**, **seguridad (Security Groups)** y **repositorios de imágenes (ECR)**. Consulte [`docs/architecture.md`](docs/architecture.md) para el detalle completo.
+La infraestructura cuenta con **red (VPC)**, **seguridad (Security Groups)**, **repositorios de imágenes (ECR)**, un **clúster EKS**, **IAM OIDC para GitHub Actions** y un flujo **GitOps con Argo CD**. Consulte [`docs/architecture.md`](docs/architecture.md) para el detalle completo.
 
 ---
 
@@ -61,9 +62,8 @@ Actualmente la infraestructura cuenta con **red (VPC)**, **seguridad (Security G
 ├── Makefile               # Punto de entrada para comandos
 ├── docs/
 │   └── architecture.md    # Documentación de arquitectura
-├── kubernetes/            # (Estructura planificada)
+├── kubernetes/            # Recursos Kubernetes (GitOps con Argo CD)
 ├── plans/                 # Documentos de planificación (gitignored)
-├── policies/              # (Estructura planificada)
 ├── scripts/
 │   ├── init.sh            # terraform init
 │   ├── plan.sh            # terraform plan
@@ -73,7 +73,12 @@ Actualmente la infraestructura cuenta con **red (VPC)**, **seguridad (Security G
 │   ├── lint.sh            # terraform fmt -check
 │   ├── bootstrap.sh       # Crear backend remoto (S3 + DynamoDB)
 │   ├── cleanup.sh         # Eliminar backend remoto
-│   └── kubeconfig.sh      # Placeholder
+│   ├── kubeconfig.sh      # Actualizar kubeconfig del clúster EKS
+│   ├── k8s-status.sh      # Estado de recursos Kubernetes (solo lectura)
+│   ├── k8s-db-secret.sh   # Crear Secret de PostgreSQL
+│   ├── argo-bootstrap.sh  # Bootstrap de Argo CD app-of-apps
+│   ├── argo-sync.sh       # Sincronizar Applications de Argo CD
+│   └── argo-status.sh     # Estado de Applications de Argo CD
 ├── templates/
 │   ├── backend.hcl.example
 │   └── terraform.tfvars.example
@@ -89,9 +94,11 @@ Actualmente la infraestructura cuenta con **red (VPC)**, **seguridad (Security G
     │   ├── development/terraform.tfvars
     │   └── production/terraform.tfvars
     └── modules/
-        ├── networking/        # VPC, subnets, endpoints, flow logs
+        ├── networking/        # VPC, subnets, endpoints, flow logs, NAT
         ├── security-groups/   # Security groups
-        └── ecr/               # Repositorios ECR
+        ├── ecr/               # Repositorios ECR
+        ├── eks/               # Clúster EKS
+        └── github-actions-iam/ # IAM OIDC para GitHub Actions
 ```
 
 ---
@@ -163,6 +170,11 @@ Cada script puede ejecutarse directamente o mediante su target de Make:
 | `scripts/lint.sh` | `make lint` | Verifica formato (`terraform fmt -check -recursive`) |
 | `scripts/bootstrap.sh` | `make bootstrap` | Crea el backend remoto (S3 + DynamoDB) |
 | `scripts/cleanup.sh` | `make cleanup` | Elimina el backend remoto (solo después de destroy) |
+| `scripts/kubeconfig.sh` | `make kubeconfig` | Actualiza kubeconfig del clúster EKS |
+| `scripts/argo-bootstrap.sh` | `make argo-bootstrap` | Bootstrap de Argo CD app-of-apps |
+| `scripts/argo-sync.sh` | `make argo-sync` | Sincroniza Applications de Argo CD |
+| `scripts/argo-status.sh` | `make argo-status` | Estado de Applications de Argo CD |
+| `scripts/k8s-status.sh` | `make k8s-status` | Estado de clúster/namespaces en kubectl |
 
 ---
 
@@ -211,16 +223,29 @@ flowchart LR
 |-----------|--------|--------|
 | VPC con subnets públicas/privadas | Implementado | `networking` |
 | Internet Gateway | Implementado | `networking` |
+| NAT Gateway (egress a Internet) | Implementado | `networking` |
 | Tablas de ruteo públicas y privadas | Implementado | `networking` |
 | VPC Endpoints (S3, ECR API, ECR DKR, STS) | Implementado | `networking` |
 | VPC Flow Logs (opcional por entorno) | Implementado | `networking` |
 | Security Groups (ALB, EKS, Bastion, Internal, RDS) | Implementado | `security-groups` |
-| Repositorios ECR (frontend, backend, chaincodes) | Implementado | `ecr` |
-| CI (fmt + validate en GitHub Actions) | Implementado | `.github/workflows/flow.yaml` |
-| Clúster EKS | No implementado | — |
+| Repositorios ECR (frontend, backend, chaincodes, postgres) | Implementado | `ecr` |
+| CI (fmt + validate + kustomize en GitHub Actions) | Implementado | `.github/workflows/flow.yaml` |
+| Clúster EKS | Implementado | `eks` |
+| GitHub Actions OIDC IAM | Implementado | `github-actions-iam` |
+| GitOps con Argo CD (app-of-apps, backend, database) | Implementado | `kubernetes/argocd` |
 | Balanceador de carga | No implementado | — |
 | WAF | No implementado | — |
 | Monitoreo y logging | No implementado | — |
+
+---
+
+## GitOps con Argo CD
+
+- Los recursos de Kubernetes se gestionan con **Argo CD** vía el patrón **app-of-apps** (`kubernetes/argocd/`).
+- El núcleo transversal (namespaces, network-policies, resource-quotas, limit-ranges, rbac) se aplica como `Directory` por la Application `votium-base`.
+- El **backend** y la **base de datos PostgreSQL** usan Kustomize `base` + `overlays/<env>` para variar la imagen por entorno.
+- El **bootstrap inicial** instala solo el namespace y la Application raíz: `make argo-bootstrap` (`kubectl apply -k kubernetes/argocd/bootstrap`).
+- El egreso del repo-server hacia GitHub requiere **NAT Gateway** (`enable_nat_gateway`).
 
 ---
 
@@ -250,11 +275,10 @@ flowchart LR
 
 Los siguientes componentes están planificados para futuras iteraciones:
 
-- [ ] Clúster EKS (Amazon Elastic Kubernetes Service)
 - [ ] Balanceador de carga (Application Load Balancer)
+- [ ] Ingress/ALB en Kubernetes
+- [ ] Frontend (despliegue vía Argo CD)
+- [ ] Hyperledger Fabric (despliegue vía Argo CD)
 - [ ] WAF (AWS Web Application Firewall)
 - [ ] Monitoreo (Amazon CloudWatch, Prometheus)
 - [ ] Logging centralizado
-- [ ] Módulo IAM para gestión de permisos
-- [ ] Manifiestos de Kubernetes
-- [ ] Políticas de seguridad

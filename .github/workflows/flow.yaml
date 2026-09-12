@@ -1,21 +1,24 @@
-name: Terraform CI
+name: CI
 
 on:
   pull_request:
     paths:
       - 'terraform/**'
       - 'templates/**'
+      - 'kubernetes/**'
   push:
     branches: [main]
     paths:
       - 'terraform/**'
       - 'templates/**'
+      - 'kubernetes/**'
 
 env:
   TF_VERSION: 1.9.8
+  KUSTOMIZE_VERSION: v5.4.3
 
 jobs:
-  validate:
+  terraform-validate:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -36,3 +39,40 @@ jobs:
 
       - name: Terraform validate
         run: terraform validate
+
+  kustomize-validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup kustomize
+        uses: imranismail/setup-kustomize@v2
+        with:
+          kustomize-version: ${{ env.KUSTOMIZE_VERSION }}
+
+      - name: Validate backend overlays
+        run: |
+          kustomize build kubernetes/backend/base > /dev/null
+          kustomize build kubernetes/backend/overlays/development > /dev/null
+          kustomize build kubernetes/backend/overlays/production > /dev/null
+
+      - name: Validate database overlays
+        run: |
+          kustomize build kubernetes/database/base > /dev/null
+          kustomize build kubernetes/database/overlays/development > /dev/null
+          kustomize build kubernetes/database/overlays/production > /dev/null
+
+      - name: Validate argocd manifests
+        run: |
+          kustomize build kubernetes/argocd > /dev/null
+          kustomize build kubernetes/argocd/apps > /dev/null
+          kustomize build kubernetes/argocd/bootstrap > /dev/null
+
+      - name: Validate flat manifests (Directory sources)
+        run: |
+          kubectl apply --dry-run=client -f kubernetes/namespaces -o yaml > /dev/null
+          kubectl apply --dry-run=client -f kubernetes/network-policies -o yaml > /dev/null
+          kubectl apply --dry-run=client -f kubernetes/resource-quotas -o yaml > /dev/null
+          kubectl apply --dry-run=client -f kubernetes/limit-ranges -o yaml > /dev/null
+          kubectl apply --dry-run=client -f kubernetes/rbac -o yaml > /dev/null

@@ -1,0 +1,34 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: votium-backend
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argoproj.io
+  labels:
+    app.kubernetes.io/name: votium
+    app.kubernetes.io/part-of: votium
+    app.kubernetes.io/component: backend
+spec:
+  project: votium
+  source:
+    repoURL: https://github.com/votium/votium-infrastructure.git
+    targetRevision: develop
+    path: kubernetes/backend/overlays/development
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: backend
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+      allowEmpty: false
+    syncOptions:
+      - CreateNamespace=true
+      - PruneLast=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

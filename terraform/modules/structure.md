@@ -1,8 +1,8 @@
 ├── networking/       ✅ Implementado
-├── iam/              ❌ Planeado (no implementado)
 ├── security-groups/  ✅ Implementado
 ├── ecr/              ✅ Implementado
-├── eks/              ❌ Planeado (no implementado)
+├── eks/              ✅ Implementado
+├── github-actions-iam/ ✅ Implementado
 ├── load-balancer/    ❌ Planeado (no implementado)
 ├── waf/              ❌ Planeado (no implementado)
 ├── monitoring/       ❌ Planeado (no implementado)

@@ -16,6 +16,12 @@ All commands go through `make` targets that wrap `scripts/*.sh`:
 | `make lint` | `terraform fmt -check -recursive` |
 | `make bootstrap` | Creates S3 bucket + DynamoDB table for remote state backend |
 | `make cleanup` | Deletes S3 bucket + DynamoDB table (only after destroy) |
+| `make kubeconfig` | Updates kubeconfig for the `votium-${ENV}-eks` cluster |
+| `make argo-bootstrap` | Bootstraps Argo CD app-of-apps (`kubectl apply -k kubernetes/argocd/bootstrap`) |
+| `make argo-sync` | Syncs Argo CD Applications (argocd, base, backend, database) |
+| `make argo-status` | Shows status of Argo CD Applications |
+| `make k8s-status` | Read-only kubectl status queries (namespaces, policies, workloads) |
+| `make k8s-db-secret` | Creates the `database-postgres-credentials` Secret in ns `database` |
 
 Set `ENV=production` to target production (defaults to `development`).
 
@@ -25,7 +31,7 @@ The Makefile loads `.env` (gitignored, see `.env.example` for shape). Required v
 
 - `terraform/main.tf` — root module wiring (networking + security-groups + ecr)
 - `terraform/environment/<env>/terraform.tfvars` — per-env variable files
-- `terraform/modules/` — reusable modules. **Currently in use**: `networking`, `security-groups`, `ecr`. Other dirs listed in `structure.md` (eks, load-balancer, waf, monitoring, logging, tags) are planned but **not yet implemented**.
+- `terraform/modules/` — reusable modules. **Currently in use**: `networking`, `security-groups`, `ecr`, `eks`, `github-actions-iam`. Other dirs listed in `structure.md` (load-balancer, waf, monitoring, logging, tags) are planned but **not yet implemented**. The EKS cluster, ECR repos, and GitHub Actions OIDC IAM are deployed.
 - State backend: S3 (`votium-terraform-state-dev`) + DynamoDB locking (`votium-terraform-locks-dev`), configured in `backend.tf` and overridable at init via `BACKEND_CONFIG`.
 
 Scripts always use `terraform -chdir=terraform` (they do not `cd`). CI runs `terraform init -backend=false` (no real backend needed for validation).
@@ -37,7 +43,7 @@ Scripts always use `terraform -chdir=terraform` (they do not `cd`). CI runs `ter
 
 ## CI
 
-GitHub Actions workflow (`.github/workflows/flow.yaml`): triggers on PRs and pushes to `main` that touch `terraform/` or `templates/`. Runs: `fmt -check -recursive` → `init -backend=false` → `validate`.
+GitHub Actions workflow (`.github/workflows/flow.yaml`): triggers on PRs and pushes to `main` that touch `terraform/`, `templates/`, or `kubernetes/`. Runs Terraform `fmt -check -recursive` → `init -backend=false` → `validate`, plus Kustomize builds of the backend/database overlays and the Argo CD manifests.
 
 ## Important gotchas
 
@@ -47,3 +53,5 @@ GitHub Actions workflow (`.github/workflows/flow.yaml`): triggers on PRs and pus
 - `docs/architecture.md` is empty — no architecture doc exists yet.
 - ECR repos use `IMMUTABLE` tags, `AES256` encryption, and scan-on-push.
 - VPC flow logs and SSH CIDRs are configurable per environment (prod enables flow logs with 90-day retention; dev does not).
+- Kubernetes resources are GitOps-managed by **Argo CD** (app-of-apps in `kubernetes/argocd/`). Backend and PostgreSQL use Kustomize `base` + `overlays/<env>`; cross-cutting manifests (namespaces/policies/quotas/limit-ranges/rbac) are applied as `Directory` by the `votium-base` Application. The deprecated `k8s-apply`/`k8s-delete` targets should not be used on Argo-managed resources.
+- Egress to Internet (GitHub) from private subnets requires a **NAT Gateway**, enabled via `enable_nat_gateway` per environment.

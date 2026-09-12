@@ -2,7 +2,12 @@
 
 ## Descripción general
 
-Este repositorio (`votium-infrastructure`) aprovisiona la infraestructura de AWS para el sistema de votación electrónica **Votium** mediante Terraform. La infraestructura se despliega en la región `us-east-2` y soporta dos entornos: `development` y `production`.
+Este repositorio (`votium-infrastructure`) aprovisiona la infraestructura de AWS para el sistema de votación electrónica **Votium** mediante Terraform y despliega las aplicaciones Kubernetes mediante **GitOps con Argo CD**. La infraestructura se despliega en la región `us-east-2` y soporta dos entornos: `development` y `production`.
+
+La infraestructura se divide en dos capas:
+
+- **Plataforma (Terraform)**: VPC, subnets, Security Groups, ECR, EKS y el IAM OIDC de GitHub Actions.
+- **Aplicaciones (Argo CD)**: el estado de los recursos Kubernetes dentro del clúster (backend, PostgreSQL y los recursos transversales).
 
 Diagrama de la arquitectura actual:
 
@@ -173,9 +178,29 @@ graph LR
 
 El módulo `networking` debe desplegarse primero porque `security-groups` consume el `vpc_id` y los CIDR de las subnets.
 
+## GitOps con Argo CD
+
+Argo CD se despliega con el patrón **app-of-apps** (`kubernetes/argocd/`):
+
+- `votium-base` (`Directory`): namespaces, network-policies, resource-quotas, limit-ranges y rbac.
+- `votium-backend` y `votium-database` (Kustomize): `base` + `overlays/<env>` para variar la imagen por entorno.
+- `votium-argocd`: auto-gestionado; el bootstrap (`kubernetes/argocd/bootstrap`) aplica únicamente el namespace y la Application raíz.
+
+Flujo de despliegue del backend:
+
+```mermaid
+flowchart LR
+    API["votium-api (GitHub Actions)"] --> ECR["push imagen a ECR"]
+    ECR --> PR["PR actualiza image tag\nen overlay Kustomize"]
+    PR --> REPO["merge en votium-infrastructure"]
+    REPO --> ARGO["Argo CD detecta el cambio"]
+    ARGO --> SYNCDEP["app sync: deploy nuevo backend en ns backend"]
+```
+
+Prerrequisito de red: el repo-server de Argo CD necesita egreso a GitHub (HTTPS 443 / SSH 22), habilitado por el **NAT Gateway** (`enable_nat_gateway`).
+
 ## Notas importantes
 
-- No existe un clúster EKS desplegado; los Security Groups y etiquetas de subnets están preparados para su futura implementación.
+- El clúster EKS está desplegado (módulo `eks`) y los recursos de aplicación se gestionan con GitOps mediante Argo CD; no se aplican de forma imperativa con `kubectl` salvo el bootstrap inicial.
 - No existe balanceador de carga, WAF, monitoreo ni sistema de logging desplegados.
-- Los directorios `kubernetes/`, `policies/` y los módulos `iam/`, `eks/`, `load-balancer/`, `waf/`, `monitoring/`, `logging/`, `tags/` existen como estructura planificada pero no contienen implementación.
-- El script `kubeconfig.sh` es un placeholder vacío.
+- El script `kubeconfig.sh` actualiza el kubeconfig del clúster EKS de destino.

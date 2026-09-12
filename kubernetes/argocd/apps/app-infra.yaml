@@ -1,0 +1,54 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: votium-base
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argoproj.io
+  labels:
+    app.kubernetes.io/name: votium
+    app.kubernetes.io/part-of: votium
+    app.kubernetes.io/component: argocd
+spec:
+  project: votium
+  destination:
+    server: https://kubernetes.default.svc
+  sources:
+    - repoURL: git@github.com:votium/votium-infrastructure.git
+      targetRevision: develop
+      path: kubernetes/namespaces
+      directory:
+        recurse: false
+    - repoURL: https://github.com/votium/votium-infrastructure.git
+      targetRevision: develop
+      path: kubernetes/network-policies
+      directory:
+        recurse: false
+    - repoURL: https://github.com/votium/votium-infrastructure.git
+      targetRevision: develop
+      path: kubernetes/resource-quotas
+      directory:
+        recurse: false
+    - repoURL: https://github.com/votium/votium-infrastructure.git
+      targetRevision: develop
+      path: kubernetes/limit-ranges
+      directory:
+        recurse: false
+    - repoURL: https://github.com/votium/votium-infrastructure.git
+      targetRevision: develop
+      path: kubernetes/rbac
+      directory:
+        recurse: false
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+      allowEmpty: true
+    syncOptions:
+      - PruneLast=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

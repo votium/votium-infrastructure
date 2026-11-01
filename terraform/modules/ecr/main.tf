@@ -1,68 +1,48 @@
 locals {
-  repository_names = {
-    for name, desc in var.repositories :
-    name => "${var.name_prefix}-${name}"
-  }
-}
-
-resource "aws_ecr_repository" "this" {
-  for_each = var.repositories
-
-  name                 = local.repository_names[each.key]
-  image_tag_mutability = "IMMUTABLE_WITH_EXCLUSION"
-  force_delete         = var.force_delete
-
-  image_tag_mutability_exclusion_filter {
-    filter      = "latest"
-    filter_type = "WILDCARD"
-  }
-
-  image_scanning_configuration {
-    scan_on_push = true
-  }
-
-  encryption_configuration {
-    encryption_type = var.encryption_type
-  }
-
-  tags = merge(var.common_tags, {
-    Name      = local.repository_names[each.key]
-    Component = each.key
-    Service   = "Amazon ECR"
-  })
-}
-
-resource "aws_ecr_lifecycle_policy" "this" {
-  for_each = var.repositories
-
-  repository = aws_ecr_repository.this[each.key].name
-  policy = jsonencode({
+  lifecycle_policy = jsonencode({
     rules = [
       {
         rulePriority = 1
-        description  = "Expirar imágenes sin etiqueta después de 14 días"
+        description  = "Expirar imagenes sin tag a los ${var.untagged_expire_days} dias"
         selection = {
           tagStatus   = "untagged"
           countType   = "sinceImagePushed"
           countUnit   = "days"
-          countNumber = 14
+          countNumber = var.untagged_expire_days
         }
-        action = {
-          type = "expire"
-        }
+        action = { type = "expire" }
       },
       {
         rulePriority = 2
-        description  = "Conservar solo las últimas N imágenes etiquetadas"
+        description  = "Conservar las ultimas ${var.max_tagged_images} imagenes"
         selection = {
           tagStatus   = "any"
           countType   = "imageCountMoreThan"
-          countNumber = var.retention_count
+          countNumber = var.max_tagged_images
         }
-        action = {
-          type = "expire"
-        }
-      }
+        action = { type = "expire" }
+      },
     ]
   })
+}
+
+module "repo" {
+  source  = "terraform-aws-modules/ecr/aws"
+  version = "~> 3.0"
+
+  for_each = toset(var.repositories)
+
+  repository_name                 = each.value
+  repository_image_tag_mutability = contains(var.mutable_repositories, each.value) ? "MUTABLE" : "IMMUTABLE"
+  repository_image_scan_on_push   = true
+  repository_force_delete         = false
+
+  repository_encryption_type = "KMS"
+  repository_kms_key         = var.kms_key_arn
+
+  # Sin policy de repositorio: el acceso se da por IAM (misma cuenta)
+  create_repository_policy = false
+  attach_repository_policy = false
+
+  repository_lifecycle_policy = local.lifecycle_policy
 }

@@ -32,3 +32,24 @@ terraform.rc
 
 # Agents
 plans/
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfplan
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Variables con datos sensibles
+*.auto.tfvars
+secrets.tfvars
+
+# Editor / SO
+.idea/
+.vscode/
+.DS_Store

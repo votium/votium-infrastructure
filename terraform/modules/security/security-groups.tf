@@ -82,6 +82,15 @@ resource "aws_vpc_security_group_egress_rule" "app_all" {
   ip_protocol       = "-1"
 }
 
+resource "aws_vpc_security_group_ingress_rule" "app_https_self" {
+  security_group_id            = aws_security_group.app.id
+  referenced_security_group_id = aws_security_group.app.id
+  description                  = "HTTPS entre nodos (Traefik hacia las CAs de Fabric)"
+  ip_protocol                  = "tcp"
+  from_port                    = 443
+  to_port                      = 443
+}
+
 # ------------------------------------------------------------------
 # RDS
 # ------------------------------------------------------------------

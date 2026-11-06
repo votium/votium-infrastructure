@@ -36,11 +36,19 @@ data "aws_availability_zones" "available" {
 }
 
 locals {
-  name = "${var.project}-${var.environment}"
-  azs  = slice(data.aws_availability_zones.available.names, 0, 3)
+  name            = "${var.project}-${var.environment}"
+  azs             = slice(data.aws_availability_zones.available.names, 0, 3)
+  fabric_nlb_name = "${local.name}-fabric"
 }
 
 
+# Modulo S3 para bucket de build (artifacts)
+module "s3" {
+  source = "../../modules/s3"
+
+  name        = local.name
+  kms_key_arn = module.security.kms_key_arn
+}
 
 # ------------------------------------------------------------------
 # Módulo VPC
@@ -70,9 +78,10 @@ module "security" {
 module "iam" {
   source = "../../modules/iam"
 
-  name         = local.name
-  cluster_name = var.cluster_name
-  kms_key_arn  = module.security.kms_key_arn
+  name                 = local.name
+  cluster_name         = var.cluster_name
+  kms_key_arn          = module.security.kms_key_arn
+  artifacts_bucket_arn = module.s3.bucket_arn
 }
 
 #------------------------------------------------------------------
@@ -154,7 +163,8 @@ module "github_oidc" {
 # Módulo Bastion
 #------------------------------------------------------------------
 module "bastion" {
-  source = "../../modules/bastion"
+  source     = "../../modules/bastion"
+  depends_on = [module.vpc]
 
   name                  = local.name
   cluster_name          = var.cluster_name
@@ -165,6 +175,8 @@ module "bastion" {
   instance_profile_name = module.iam.bastion_instance_profile_name
   instance_type         = var.bastion_instance_type
   kms_key_arn           = module.security.kms_key_arn
+  artifacts_bucket      = module.s3.bucket_name
+  root_volume_size      = 50
 }
 
 #------------------------------------------------------------------
@@ -175,4 +187,26 @@ module "dns" {
 
   fabric_domain = var.fabric_domain
   vpc_id        = module.vpc.vpc_id
+  nlb_name      = var.fabric_nlb_created ? local.fabric_nlb_name : null
+}
+
+# Configuración que el bastión descarga con `sync-cluster-env`
+resource "aws_s3_object" "cluster_env" {
+  bucket       = module.s3.bucket_name
+  key          = "infra/cluster.env"
+  content_type = "text/plain"
+
+  content = <<-EOT
+    AWS_REGION=${var.region}
+    AWS_ACCOUNT_ID=${var.account_id}
+    CLUSTER_NAME=${var.cluster_name}
+    KUBERNETES_VERSION=${var.kubernetes_version}
+    VPC_ID=${module.vpc.vpc_id}
+    KMS_KEY_ARN=${module.security.kms_key_arn}
+    NLB_NAME=${local.fabric_nlb_name}
+    NLB_SECURITY_GROUP_ID=${module.security.nlb_security_group_id}
+    FABRIC_DOMAIN=${var.fabric_domain}
+    ARTIFACTS_BUCKET=${module.s3.bucket_name}
+    ECR_REGISTRY=${var.account_id}.dkr.ecr.${var.region}.amazonaws.com
+  EOT
 }

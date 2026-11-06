@@ -149,3 +149,79 @@ module "lb_controller_pod_identity" {
 
   attach_aws_lb_controller_policy = true
 }
+
+locals {
+  ecr_arn_prefix = "arn:${local.partition}:ecr:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:repository"
+  fabric_secrets = "arn:${local.partition}:secretsmanager:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:secret:${var.fabric_secrets_prefix}/*"
+}
+
+data "aws_iam_policy_document" "bastion_deploy" {
+  statement {
+    sid       = "EcrLogin"
+    actions   = ["ecr:GetAuthorizationToken"]
+    resources = ["*"]
+  }
+
+  statement {
+    sid = "EcrPush"
+    actions = [
+      "ecr:BatchCheckLayerAvailability",
+      "ecr:BatchGetImage",
+      "ecr:CompleteLayerUpload",
+      "ecr:DescribeImages",
+      "ecr:GetDownloadUrlForLayer",
+      "ecr:InitiateLayerUpload",
+      "ecr:PutImage",
+      "ecr:UploadLayerPart",
+    ]
+    resources = [for r in var.bastion_ecr_push_repositories : "${local.ecr_arn_prefix}/${r}"]
+  }
+
+  statement {
+    sid       = "EcrReadChaincode"
+    actions   = ["ecr:DescribeImages", "ecr:BatchGetImage"]
+    resources = [for r in var.bastion_ecr_read_repositories : "${local.ecr_arn_prefix}/${r}"]
+  }
+
+  statement {
+    sid       = "BuildBucketList"
+    actions   = ["s3:ListBucket", "s3:GetBucketLocation", "s3:ListBucketVersions"]
+    resources = [var.artifacts_bucket_arn]
+  }
+
+  statement {
+    sid       = "BuildBucketObjects"
+    actions   = ["s3:GetObject", "s3:GetObjectVersion", "s3:PutObject", "s3:AbortMultipartUpload"]
+    resources = ["${var.artifacts_bucket_arn}/*"]
+  }
+
+  statement {
+    sid = "FabricSecrets"
+    actions = [
+      "secretsmanager:CreateSecret",
+      "secretsmanager:PutSecretValue",
+      "secretsmanager:DescribeSecret",
+      "secretsmanager:TagResource",
+      "secretsmanager:GetSecretValue", # añadida: casi seguro necesitas leer lo que creas
+    ]
+    resources = [local.fabric_secrets]
+  }
+
+  statement {
+    sid = "UseCmk"
+    actions = [
+      "kms:Encrypt",
+      "kms:Decrypt",
+      "kms:ReEncrypt*",
+      "kms:GenerateDataKey*",
+      "kms:DescribeKey",
+    ]
+    resources = [var.kms_key_arn]
+  }
+}
+
+resource "aws_iam_role_policy" "bastion_deploy" {
+  name   = "fabric-deploy"
+  role   = aws_iam_role.bastion.id
+  policy = data.aws_iam_policy_document.bastion_deploy.json
+}

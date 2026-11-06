@@ -118,3 +118,15 @@ variable "bastion_instance_type" {
 variable "fabric_domain" {
   type = string
 }
+
+variable "fabric_nlb_created" {
+  description = "false en la primera pasada; true cuando Traefik ya creó el NLB"
+  type        = bool
+  default     = false
+}
+
+variable "create_rds" {
+  description = "false para desplegar sin la base de datos"
+  type        = bool
+  default     = true
+}

@@ -91,3 +91,7 @@ output "bastion_ssm_command" {
 output "fabric_zone_id" {
   value = module.dns.fabric_zone_id
 }
+
+output "artifacts_bucket" {
+  value = module.s3.bucket_name
+}

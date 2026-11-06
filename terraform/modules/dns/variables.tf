@@ -6,3 +6,9 @@ variable "fabric_domain" {
 variable "vpc_id" {
   type = string
 }
+
+variable "nlb_name" {
+  description = "Nombre del NLB de Traefik. null = aún no existe (primera pasada)."
+  type        = string
+  default     = null
+}

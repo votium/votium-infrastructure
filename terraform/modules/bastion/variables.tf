@@ -42,3 +42,8 @@ variable "root_volume_size" {
 variable "kms_key_arn" {
   type = string
 }
+
+variable "artifacts_bucket" {
+  description = "Bucket de build (para sync-cluster-env)"
+  type        = string
+}

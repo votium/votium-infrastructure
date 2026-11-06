@@ -104,10 +104,10 @@ variable "eks_log_retention_days" {
 }
 
 variable "github_ecr_roles" {
-  description = "Roles de GitHub Actions: repo de GitHub y repos ECR permitidos"
   type = map(object({
     github_repo      = string
     ecr_repositories = list(string)
+    allowed_refs     = optional(list(string), ["refs/heads/main"])
   }))
 }
 

@@ -1,0 +1,50 @@
+deployment:
+  replicas: 3
+
+providers:
+  kubernetesCRD:
+    enabled: true # IngressRouteTCP / IngressRoute (traefik.io/v1alpha1)
+  kubernetesIngress:
+    enabled: false # solo usas CRDs; actívalo si algún día usas Ingress estándar
+
+ports:
+  web:
+    expose:
+      default: false # el 80 no se publica: solo 443
+  websecure:
+    port: 8443 # puerto del CONTENEDOR; debe coincidir con traefik_target_port (Terraform)
+    exposedPort: 443
+    expose:
+      default: true
+  # "traefik" (admin) y "metrics" no se exponen en el Service por defecto
+
+service:
+  type: LoadBalancer
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: external
+    service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: ip
+    service.beta.kubernetes.io/aws-load-balancer-scheme: internal
+    service.beta.kubernetes.io/aws-load-balancer-name: ${NLB_NAME}
+    service.beta.kubernetes.io/aws-load-balancer-security-groups: ${NLB_SECURITY_GROUP_ID}
+    service.beta.kubernetes.io/aws-load-balancer-manage-backend-security-group-rules: "false"
+    service.beta.kubernetes.io/aws-load-balancer-attributes: load_balancing.cross_zone.enabled=true
+
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: topology.kubernetes.io/zone
+    whenUnsatisfiable: DoNotSchedule
+    labelSelector:
+      matchLabels:
+        app.kubernetes.io/name: traefik
+        app.kubernetes.io/instance: traefik-traefik # release "traefik" en namespace "traefik"
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 2
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 256Mi

@@ -15,8 +15,9 @@ variable "mutable_repositories" {
 }
 
 variable "kms_key_arn" {
-  description = "ARN de la CMK para cifrar los repositorios"
+  description = "CMK opcional. Si es null, se usa AES256."
   type        = string
+  default     = null
 }
 
 variable "untagged_expire_days" {

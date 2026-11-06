@@ -1,9 +1,0 @@
-# Example backend configuration
-# Copy this file and adjust values for your environment
-# Usage: terraform init -backend-config=backend.hcl
-
-bucket         = "votium-terraform-state-dev"
-key            = "environments/development/terraform.tfstate"
-region         = "us-east-2"
-encrypt        = true
-dynamodb_table = "votium-terraform-locks-dev"

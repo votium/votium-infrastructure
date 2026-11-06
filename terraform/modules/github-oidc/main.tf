@@ -27,7 +27,7 @@ data "aws_iam_policy_document" "assume" {
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = [for ref in var.allowed_refs : "repo:${each.value.github_repo}:ref:${ref}"]
+      values   = [for ref in each.value.allowed_refs : "repo:${each.value.github_repo}:ref:${ref}"]
     }
   }
 }

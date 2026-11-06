@@ -12,3 +12,24 @@ variable "kms_key_arn" {
   description = "ARN de la CMK (EBS, secrets de EKS)"
   type        = string
 }
+
+variable "artifacts_bucket_arn" {
+  type = string
+}
+
+variable "fabric_secrets_prefix" {
+  type    = string
+  default = "votium/fabric"
+}
+
+variable "bastion_ecr_push_repositories" {
+  description = "Repos ECR (admite *) donde el bastión puede publicar"
+  type        = list(string)
+  default     = ["votium/fabric-*", "votium/couchdb", "votium/k8s-fabric-peer"]
+}
+
+variable "bastion_ecr_read_repositories" {
+  description = "Repos ECR (admite *) que el bastión solo lee"
+  type        = list(string)
+  default     = ["votium/cc-*"]
+}

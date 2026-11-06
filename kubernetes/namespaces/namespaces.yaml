@@ -1,49 +1,28 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: ingress
+  name: fabric
   labels:
-    app.kubernetes.io/name: votium
     app.kubernetes.io/part-of: votium
-    app.kubernetes.io/managed-by: kubectl
-    app.kubernetes.io/component: ingress
----
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: frontend
-  labels:
-    app.kubernetes.io/name: votium
-    app.kubernetes.io/part-of: votium
-    app.kubernetes.io/managed-by: kubectl
-    app.kubernetes.io/component: frontend
+    # SIN "pod-security.kubernetes.io/enforce": peers, CouchDB y builder no cumplen "restricted".
+    # warn/audit solo informan; quítalos si el ruido molesta.
+    pod-security.kubernetes.io/warn: baseline
+    pod-security.kubernetes.io/audit: baseline
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
   name: backend
   labels:
-    app.kubernetes.io/name: votium
     app.kubernetes.io/part-of: votium
-    app.kubernetes.io/managed-by: kubectl
-    app.kubernetes.io/component: backend
+    pod-security.kubernetes.io/warn: baseline
+    pod-security.kubernetes.io/audit: baseline
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: database
+  name: traefik
   labels:
-    app.kubernetes.io/name: votium
     app.kubernetes.io/part-of: votium
-    app.kubernetes.io/managed-by: kubectl
-    app.kubernetes.io/component: database
----
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: hyperledger-fabric
-  labels:
-    app.kubernetes.io/name: votium
-    app.kubernetes.io/part-of: votium
-    app.kubernetes.io/managed-by: kubectl
-    app.kubernetes.io/component: hyperledger-fabric
+    pod-security.kubernetes.io/warn: baseline
+    pod-security.kubernetes.io/audit: baseline

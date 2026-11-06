@@ -45,6 +45,7 @@ resource "aws_instance" "this" {
     cluster_name       = var.cluster_name
     kubernetes_version = var.kubernetes_version
     region             = var.region
+    artifacts_bucket   = var.artifacts_bucket
   })
   user_data_replace_on_change = false
 

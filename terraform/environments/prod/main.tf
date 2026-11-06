@@ -98,6 +98,7 @@ module "ecr" {
 # Módulo RDS
 #------------------------------------------------------------------
 module "rds" {
+  count  = var.create_rds ? 1 : 0
   source = "../../modules/rds"
 
   name                  = local.name

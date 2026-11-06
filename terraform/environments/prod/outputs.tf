@@ -56,11 +56,11 @@ output "ecr_repository_arns" {
 }
 
 output "rds_endpoint" {
-  value = module.rds.endpoint
+  value = try(module.rds[0].endpoint, null)
 }
 
 output "rds_master_user_secret_arn" {
-  value = module.rds.master_user_secret_arn
+  value = try(module.rds[0].master_user_secret_arn, null)
 }
 
 output "cluster_name" {

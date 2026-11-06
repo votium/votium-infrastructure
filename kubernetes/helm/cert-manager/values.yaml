@@ -1,0 +1,6 @@
+crds:
+  enabled: true
+  keep: true # no borra CRDs ni Certificates si desinstalas el chart
+
+prometheus:
+  enabled: false

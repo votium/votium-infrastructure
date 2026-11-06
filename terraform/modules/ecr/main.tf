@@ -37,7 +37,7 @@ module "repo" {
   repository_image_scan_on_push   = true
   repository_force_delete         = false
 
-  repository_encryption_type = "KMS"
+  repository_encryption_type = var.kms_key_arn == null ? "AES256" : "KMS"
   repository_kms_key         = var.kms_key_arn
 
   # Sin policy de repositorio: el acceso se da por IAM (misma cuenta)

@@ -83,7 +83,6 @@ module "ecr" {
 
   repositories         = var.ecr_repositories
   mutable_repositories = var.ecr_mutable_repositories
-  kms_key_arn          = module.security.kms_key_arn
 }
 
 #------------------------------------------------------------------

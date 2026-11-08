@@ -26,3 +26,13 @@ metadata:
     app.kubernetes.io/part-of: votium
     pod-security.kubernetes.io/warn: baseline
     pod-security.kubernetes.io/audit: baseline
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
+  labels:
+    app.kubernetes.io/part-of: votium
+    # node-exporter usa hostNetwork/hostPID/hostPath: no cumple "baseline"
+    pod-security.kubernetes.io/warn: privileged
+    pod-security.kubernetes.io/audit: privileged

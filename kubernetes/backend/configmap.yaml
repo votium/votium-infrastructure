@@ -24,3 +24,5 @@ data:
   CORS_ORIGINS: "https://votium.click"
 
   KEY_STORE: "aws"
+
+  ELECTION_KEY_ENCRYPTION_KEY_FILE: "/etc/secrets/fabric-writer/api-identity.json"

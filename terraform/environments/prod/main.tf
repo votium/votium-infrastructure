@@ -214,3 +214,11 @@ resource "aws_s3_object" "cluster_env" {
     ECR_REGISTRY=${var.account_id}.dkr.ecr.${var.region}.amazonaws.com
   EOT
 }
+
+#------------------------------------------------------------------
+# Módulo Public Edge (ALB y certificados)
+#------------------------------------------------------------------
+module "public_edge" {
+  source   = "../../modules/public_edge"
+  alb_name = null
+}

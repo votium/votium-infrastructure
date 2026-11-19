@@ -95,3 +95,7 @@ output "fabric_zone_id" {
 output "artifacts_bucket" {
   value = module.s3.bucket_name
 }
+
+output "public_certificate_arn" {
+  value = module.public_edge.certificate_arn
+}

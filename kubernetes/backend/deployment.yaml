@@ -72,6 +72,9 @@ spec:
             - name: FABRIC_AUDITOR_DIR
               value: /etc/fabric/auditor
 
+            - name: NODE_EXTRA_CA_CERTS
+              value: /etc/rds-ca/global-bundle.pem
+
           volumeMounts:
             - name: fabric-writer
               mountPath: /etc/fabric/writer
@@ -79,6 +82,10 @@ spec:
 
             - name: fabric-auditor
               mountPath: /etc/fabric/auditor
+              readOnly: true
+
+            - name: rds-ca-bundle
+              mountPath: /etc/rds-ca
               readOnly: true
 
           resources:
@@ -105,3 +112,10 @@ spec:
           secret:
             secretName: fabric-auditor
             defaultMode: 0440
+
+        - name: rds-ca-bundle
+          configMap:
+            name: rds-ca-bundle
+            items:
+              - key: global-bundle.pem
+                path: global-bundle.pem

@@ -103,6 +103,15 @@ resource "aws_vpc_security_group_ingress_rule" "rds_from_app" {
   to_port                      = 5432
 }
 
+resource "aws_vpc_security_group_ingress_rule" "rds_from_bastion" {
+  security_group_id            = aws_security_group.rds.id
+  description                  = "PostgreSQL desde la capa de bastion"
+  referenced_security_group_id = aws_security_group.bastion.id
+  ip_protocol                  = "tcp"
+  from_port                    = 5432
+  to_port                      = 5432
+}
+
 # ------------------------------------------------------------------
 # Bastion
 # ------------------------------------------------------------------
@@ -122,4 +131,13 @@ resource "aws_vpc_security_group_egress_rule" "bastion_http" {
   ip_protocol       = "tcp"
   from_port         = 80
   to_port           = 80
+}
+
+resource "aws_vpc_security_group_egress_rule" "bastion_postgresql" {
+  security_group_id            = aws_security_group.bastion.id
+  description                  = "PostgreSQL hacia RDS"
+  referenced_security_group_id = aws_security_group.rds.id
+  ip_protocol                  = "tcp"
+  from_port                    = 5432
+  to_port                      = 5432
 }

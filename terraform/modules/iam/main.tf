@@ -212,6 +212,17 @@ data "aws_iam_policy_document" "bastion_deploy" {
   }
 
   statement {
+    sid = "RdsSecrets"
+    actions = [
+      "secretsmanager:CreateSecret",
+      "secretsmanager:DescribeSecret",
+      "secretsmanager:GetSecretValue"
+    ]
+    resources = ["arn:aws:secretsmanager:us-east-1:205080701190:secret:rds!db-57b6dc63-0cf6-4c0b-99ef-34e05295c644-ywHpnX"]
+
+  }
+
+  statement {
     sid = "UseCmk"
     actions = [
       "kms:Encrypt",

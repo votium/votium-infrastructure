@@ -95,13 +95,13 @@ spec:
               drop:
                 - ALL
 
-    volumes:
-      - name: fabric-writer
-        secret:
-          secretName: fabric-writer
-          defaultMode: 0440
+      volumes:
+        - name: fabric-writer
+          secret:
+            secretName: fabric-writer
+            defaultMode: 0440
 
-      - name: fabric-auditor
-        secret:
-          secretName: fabric-auditor
-          defaultMode: 0440
+        - name: fabric-auditor
+          secret:
+            secretName: fabric-auditor
+            defaultMode: 0440

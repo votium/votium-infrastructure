@@ -23,6 +23,10 @@ data "aws_iam_policy_document" "cluster_assume" {
   }
 }
 
+data "aws_secretsmanager_secret" "api_config" {
+  name = var.api_config_secret_name
+}
+
 resource "aws_iam_role" "cluster" {
   name               = "${var.name}-eks-cluster"
   assume_role_policy = data.aws_iam_policy_document.cluster_assume.json
@@ -224,4 +228,106 @@ resource "aws_iam_role_policy" "bastion_deploy" {
   name   = "fabric-deploy"
   role   = aws_iam_role.bastion.id
   policy = data.aws_iam_policy_document.bastion_deploy.json
+}
+
+# ------------------------------------------------------------------
+# Permisos del backend para las llaves de blind signature
+# ------------------------------------------------------------------
+
+locals {
+  backend_signing_secret_arn = "arn:${local.partition}:secretsmanager:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:secret:votium/election/*/signing-key-*"
+}
+
+data "aws_iam_policy_document" "backend_signing_secrets" {
+  statement {
+    sid     = "CreateElectionSigningSecrets"
+    effect  = "Allow"
+    actions = ["secretsmanager:CreateSecret"]
+
+    resources = [local.backend_signing_secret_arn]
+
+    condition {
+      test     = "StringLike"
+      variable = "secretsmanager:Name"
+      values   = ["votium/election/*/signing-key"]
+    }
+  }
+
+  statement {
+    sid    = "ReadAndUpdateElectionSigningSecrets"
+    effect = "Allow"
+
+    actions = [
+      "secretsmanager:GetSecretValue",
+      "secretsmanager:PutSecretValue",
+    ]
+
+    resources = [local.backend_signing_secret_arn]
+  }
+}
+
+# ------------------------------------------------------------------
+# Permisos de External Secrets Operator
+# ------------------------------------------------------------------
+
+data "aws_iam_policy_document" "external_secrets" {
+  statement {
+    sid    = "ReadVotiumApiConfiguration"
+    effect = "Allow"
+
+    actions = [
+      "secretsmanager:DescribeSecret",
+      "secretsmanager:GetSecretValue",
+    ]
+
+    resources = [
+      # Secretos de la aplicación
+      "arn:aws:secretsmanager:us-east-1:205080701190:secret:votium/prod/api-nUKYbf",
+
+      # Credenciales de Fabric - Org1
+      "arn:aws:secretsmanager:us-east-1:205080701190:secret:votium/fabric/org1/api-identity-*",
+      "arn:aws:secretsmanager:us-east-1:205080701190:secret:votium/fabric/org1/client-tls-*",
+      "arn:aws:secretsmanager:us-east-1:205080701190:secret:votium/fabric/org1/connection-*",
+
+      # Credenciales de Fabric - Org5
+      "arn:aws:secretsmanager:us-east-1:205080701190:secret:votium/fabric/org5/api-identity-*",
+      "arn:aws:secretsmanager:us-east-1:205080701190:secret:votium/fabric/org5/client-tls-*",
+      "arn:aws:secretsmanager:us-east-1:205080701190:secret:votium/fabric/org5/connection-*"
+    ]
+  }
+}
+
+
+# ------------------------------------------------------------------
+# EKS Pod Identity: Backend
+# ------------------------------------------------------------------
+
+module "backend_pod_identity" {
+  source  = "terraform-aws-modules/eks-pod-identity/aws"
+  version = "~> 2.0"
+
+  name            = "${var.name}-backend"
+  use_name_prefix = false
+
+  attach_custom_policy = true
+  source_policy_documents = [
+    data.aws_iam_policy_document.backend_signing_secrets.json
+  ]
+}
+
+# ------------------------------------------------------------------
+# EKS Pod Identity: External Secrets Operator
+# ------------------------------------------------------------------
+
+module "external_secrets_pod_identity" {
+  source  = "terraform-aws-modules/eks-pod-identity/aws"
+  version = "~> 2.0"
+
+  name            = "${var.name}-external-secrets"
+  use_name_prefix = false
+
+  attach_custom_policy = true
+  source_policy_documents = [
+    data.aws_iam_policy_document.external_secrets.json
+  ]
 }

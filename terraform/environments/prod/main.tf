@@ -78,10 +78,11 @@ module "security" {
 module "iam" {
   source = "../../modules/iam"
 
-  name                 = local.name
-  cluster_name         = var.cluster_name
-  kms_key_arn          = module.security.kms_key_arn
-  artifacts_bucket_arn = module.s3.bucket_arn
+  name                   = local.name
+  cluster_name           = var.cluster_name
+  kms_key_arn            = module.security.kms_key_arn
+  artifacts_bucket_arn   = module.s3.bucket_arn
+  api_config_secret_name = "votium/prod/api"
 }
 
 #------------------------------------------------------------------
@@ -145,7 +146,9 @@ module "eks" {
   node_max_size       = var.node_max_size
   node_disk_size      = var.node_disk_size
 
-  log_retention_days = var.eks_log_retention_days
+  log_retention_days        = var.eks_log_retention_days
+  backend_role_arn          = module.iam.backend_role_arn
+  external_secrets_role_arn = module.iam.external_secrets_role_arn
 }
 
 

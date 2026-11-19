@@ -88,3 +88,13 @@ variable "log_retention_days" {
   type    = number
   default = 30
 }
+
+variable "backend_role_arn" {
+  description = "IAM Role asociado al ServiceAccount del backend"
+  type        = string
+}
+
+variable "external_secrets_role_arn" {
+  description = "IAM Role asociado al ServiceAccount de External Secrets Operator"
+  type        = string
+}

@@ -154,3 +154,26 @@ resource "aws_eks_pod_identity_association" "lb_controller" {
   service_account = "aws-load-balancer-controller"
   role_arn        = var.lb_controller_role_arn
 }
+
+
+# ------------------------------------------------------------------
+# Backend: acceso a llaves de blind signature
+# ------------------------------------------------------------------
+
+resource "aws_eks_pod_identity_association" "backend" {
+  cluster_name    = module.this.cluster_name
+  namespace       = "backend"
+  service_account = "backend"
+  role_arn        = var.backend_role_arn
+}
+
+# ------------------------------------------------------------------
+# External Secrets Operator: lectura de configuración
+# ------------------------------------------------------------------
+
+resource "aws_eks_pod_identity_association" "external_secrets" {
+  cluster_name    = module.this.cluster_name
+  namespace       = "external-secrets"
+  service_account = "external-secrets"
+  role_arn        = var.external_secrets_role_arn
+}

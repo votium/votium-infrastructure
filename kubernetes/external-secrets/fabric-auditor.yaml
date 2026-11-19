@@ -1,0 +1,29 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: fabric-auditor
+  namespace: backend
+spec:
+  refreshInterval: 1h
+
+  secretStoreRef:
+    kind: SecretStore
+    name: aws-secretsmanager
+
+  target:
+    name: fabric-auditor
+    creationPolicy: Owner
+    deletionPolicy: Retain
+
+  data:
+    - secretKey: api-identity.json
+      remoteRef:
+        key: votium/fabric/org5/api-identity
+
+    - secretKey: client-tls.json
+      remoteRef:
+        key: votium/fabric/org5/client-tls
+
+    - secretKey: connection.json
+      remoteRef:
+        key: votium/fabric/org5/connection

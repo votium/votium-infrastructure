@@ -1,0 +1,57 @@
+#!/bin/bash
+# git autenticado con un token de instalación de GitHub App (solo lectura, 1 hora)
+# Diagnóstico: GH_APP_DEBUG=1 gh-app-git
+set -euo pipefail
+
+SECRET_ID="${GH_APP_SECRET:-votium/fabric/github-app}"
+S=$(aws secretsmanager get-secret-value --secret-id "$SECRET_ID" --query SecretString --output text)
+APP_ID=$(jq -r .app_id <<<"$S")
+INSTALLATION_ID=$(jq -r .installation_id <<<"$S")
+
+b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
+
+# iss va como número si es el App ID (como texto si es el Client ID)
+if [[ "$APP_ID" =~ ^[0-9]+$ ]]; then ISS="$APP_ID"; else ISS="\"$APP_ID\""; fi
+
+NOW=$(date +%s)
+HEADER=$(printf '{"alg":"RS256","typ":"JWT"}' | b64url)
+PAYLOAD=$(printf '{"iat":%d,"exp":%d,"iss":%s}' $((NOW-60)) $((NOW+540)) "$ISS" | b64url)
+
+KEYFILE=$(mktemp)
+trap 'rm -f "$KEYFILE"' EXIT
+jq -r .private_key <<<"$S" > "$KEYFILE"
+SIG=$(printf '%s.%s' "$HEADER" "$PAYLOAD" | openssl dgst -sha256 -sign "$KEYFILE" | b64url)
+rm -f "$KEYFILE"
+JWT="$HEADER.$PAYLOAD.$SIG"
+
+API=(-H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
+
+if [[ "${GH_APP_DEBUG:-}" == "1" ]]; then
+  echo "app_id=$APP_ID installation_id=$INSTALLATION_ID"
+  echo "clave: $(jq -r .private_key <<<"$S" | head -1)"
+  echo "hora UTC: $(date -u)"
+  echo "--- 1) GET /app (valida app_id y clave)"
+  curl -sS "${API[@]}" -H "Authorization: Bearer $JWT" https://api.github.com/app | jq '{slug, id, message}'
+fi
+
+RESP=$(curl -sS -X POST "${API[@]}" -H "Authorization: Bearer $JWT" \
+  -d '{"permissions":{"contents":"read"}}' \
+  "https://api.github.com/app/installations/$INSTALLATION_ID/access_tokens")
+TOKEN=$(jq -r '.token // empty' <<<"$RESP")
+
+if [[ -z "$TOKEN" ]]; then
+  echo "No se obtuvo token de instalación: $(jq -r '.message // "respuesta inesperada"' <<<"$RESP")" >&2
+  exit 1
+fi
+
+if [[ "${GH_APP_DEBUG:-}" == "1" ]]; then
+  echo "--- 2) token de instalación"
+  jq '{permissions, repository_selection, expires_at}' <<<"$RESP"
+  echo "--- 3) repos accesibles con el token"
+  curl -sS "${API[@]}" -H "Authorization: Bearer $TOKEN" https://api.github.com/installation/repositories \
+    | jq -r '(.repositories[]?.full_name), (.message // empty)'
+  exit 0
+fi
+
+AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" "$@"

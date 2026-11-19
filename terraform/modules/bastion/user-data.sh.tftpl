@@ -46,3 +46,8 @@ echo "Guardado en $HOME/cluster.env"
 EOF
 
 chmod 0755 /usr/local/bin/eks-login /usr/local/bin/sync-cluster-env
+
+cat > /usr/local/bin/gh-app-git <<'GHEOF'
+${gh_app_git}
+GHEOF
+chmod 0755 /usr/local/bin/gh-app-git

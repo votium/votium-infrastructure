@@ -46,6 +46,7 @@ resource "aws_instance" "this" {
     kubernetes_version = var.kubernetes_version
     region             = var.region
     artifacts_bucket   = var.artifacts_bucket
+    gh_app_git         = file("${path.module}/files/gh-app-git")
   })
   user_data_replace_on_change = false
 

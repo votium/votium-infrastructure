@@ -51,7 +51,7 @@ spec:
 
       containers:
         - name: backend
-          image: 205080701190.dkr.ecr.us-east-1.amazonaws.com/votium/backend:v1.0.1
+          image: 205080701190.dkr.ecr.us-east-1.amazonaws.com/votium/backend:v1.0.2
           imagePullPolicy: IfNotPresent
 
           ports:

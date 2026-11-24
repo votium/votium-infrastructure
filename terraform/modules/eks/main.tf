@@ -88,7 +88,7 @@ module "this" {
   }
 
   # Un node group por AZ, con una sola subnet cada uno
-  eks_managed_node_groups = {
+  eks_managed_node_groups = merge({
     for idx, az in var.azs : az => {
       name            = "${var.cluster_name}-${az}"
       use_name_prefix = false
@@ -134,7 +134,51 @@ module "this" {
         http_put_response_hop_limit = 1
       }
     }
-  }
+    }, {
+    # Grupo Graviton multi-AZ: un solo node group sobre las 3 subnets
+    graviton = {
+      name            = "${var.cluster_name}-m6g"
+      use_name_prefix = false
+
+      subnet_ids = var.private_subnet_ids
+
+      ami_type       = "AL2023_ARM_64_STANDARD"
+      instance_types = ["m6g.medium"]
+      capacity_type  = "ON_DEMAND"
+
+      min_size     = var.graviton_min_size
+      desired_size = var.graviton_desired_size
+      max_size     = var.graviton_max_size
+
+      update_config = {
+        max_unavailable = 1
+      }
+
+      create_iam_role = false
+      iam_role_arn    = var.node_role_arn
+
+      vpc_security_group_ids = [var.app_security_group_id]
+
+      block_device_mappings = {
+        xvda = {
+          device_name = "/dev/xvda"
+          ebs = {
+            volume_size           = var.graviton_disk_size
+            volume_type           = "gp3"
+            encrypted             = true
+            kms_key_id            = var.kms_key_arn
+            delete_on_termination = true
+          }
+        }
+      }
+
+      metadata_options = {
+        http_endpoint               = "enabled"
+        http_tokens                 = "required"
+        http_put_response_hop_limit = 1
+      }
+    }
+  })
 }
 
 # Bastión -> API de EKS (endpoint privado)

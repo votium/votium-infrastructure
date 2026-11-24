@@ -146,6 +146,11 @@ module "eks" {
   node_max_size       = var.node_max_size
   node_disk_size      = var.node_disk_size
 
+  graviton_min_size     = var.graviton_min_size
+  graviton_desired_size = var.graviton_desired_size
+  graviton_max_size     = var.graviton_max_size
+  graviton_disk_size    = var.graviton_disk_size
+
   log_retention_days        = var.eks_log_retention_days
   backend_role_arn          = module.iam.backend_role_arn
   external_secrets_role_arn = module.iam.external_secrets_role_arn

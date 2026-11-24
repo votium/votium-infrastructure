@@ -24,3 +24,5 @@ data:
   CORS_ORIGINS: "https://votium.click"
 
   KEY_STORE: "aws"
+
+  ELECTOR_DIRECT_LOGIN_ENABLED: true

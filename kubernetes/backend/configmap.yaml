@@ -15,7 +15,7 @@ data:
   SMTP_HOST: "smtp.gmail.com"
   SMTP_PORT: "587"
   SMTP_SECURE: "false"
-  EMAIL_FROM: "votiumvalleu@gmail.com"
+  EMAIL_FROM: "yancarojas2003@gmail.com"
 
   AUTH_COOKIE_NAME: "access_token"
   AUTH_COOKIE_SECURE: "true"
@@ -24,5 +24,3 @@ data:
   CORS_ORIGINS: "https://votium.click"
 
   KEY_STORE: "aws"
-
-  ELECTION_KEY_ENCRYPTION_KEY_FILE: "/etc/secrets/fabric-writer/api-identity.json"

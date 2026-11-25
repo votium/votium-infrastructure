@@ -3,7 +3,7 @@ export
 
 ENV ?= development
 
-.PHONY: init plan apply destroy validate lint bootstrap cleanup kubeconfig k8s-apply k8s-delete k8s-validate k8s-status k8s-db-secret ecr-push-postgres
+.PHONY: init plan apply destroy validate lint bootstrap cleanup kubeconfig k8s-apply k8s-delete k8s-validate k8s-status k8s-db-secret ecr-push-postgres monitoring monitoring-delete grafana
 
 init:
 	scripts/init.sh
@@ -49,3 +49,13 @@ k8s-db-secret:
 
 ecr-push-postgres:
 	scripts/ecr-push-postgres.sh
+
+# Observabilidad (desde el bastión, con ~/cluster.env)
+monitoring:
+	scripts/cluster-bootstrap.sh monitoring
+
+monitoring-delete:
+	scripts/cluster-bootstrap.sh monitoring-delete
+
+grafana:
+	scripts/cluster-bootstrap.sh grafana

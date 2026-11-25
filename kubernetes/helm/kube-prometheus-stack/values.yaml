@@ -1,0 +1,114 @@
+# kube-prometheus-stack (release "monitoring", namespace "monitoring")
+# Solo dashboards: sin Alertmanager. Acceso a Grafana por port-forward.
+# Instalar/desinstalar: scripts/cluster-bootstrap.sh monitoring | monitoring-delete
+
+# ------------------------------------------------------------------
+# Componentes que no aplican o no se usan
+# ------------------------------------------------------------------
+alertmanager:
+  enabled: false # sin alertas: la RAM queda para peers y CouchDB
+
+# En EKS el control plane es gestionado: no se puede scrapear
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+# kube-proxy de EKS publica métricas solo en 127.0.0.1
+kubeProxy:
+  enabled: false
+
+defaultRules:
+  create: true # las reglas de grabación alimentan los dashboards por defecto
+  rules:
+    alertmanager: false
+    etcd: false
+    kubeControllerManager: false
+    kubeSchedulerAlerting: false
+    kubeSchedulerRecording: false
+    kubeProxy: false
+    windows: false
+
+# ------------------------------------------------------------------
+# Prometheus
+# ------------------------------------------------------------------
+prometheus:
+  prometheusSpec:
+    retention: 7d
+    retentionSize: 8GB # tope por si crecen las series; el disco es de 10Gi
+    scrapeInterval: 30s
+
+    # Recoge ServiceMonitors/PodMonitors de cualquier release (Traefik, Fabric...)
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    scrapeConfigSelectorNilUsesHelmValues: false
+
+    resources:
+      requests:
+        cpu: 200m
+        memory: 1Gi
+      limits:
+        memory: 2Gi
+
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp3 # reclaimPolicy Retain: ver monitoring-delete
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 10Gi
+
+prometheusOperator:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+
+kube-state-metrics:
+  resources:
+    requests:
+      cpu: 20m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+
+prometheus-node-exporter:
+  resources:
+    requests:
+      cpu: 20m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+# ------------------------------------------------------------------
+# Grafana
+# ------------------------------------------------------------------
+grafana:
+  # Secret creado por el script (nunca en el repo)
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+
+  # Sin disco: los dashboards se provisionan desde ConfigMaps en cada arranque
+  persistence:
+    enabled: false
+
+  defaultDashboardsEnabled: true
+  defaultDashboardsTimezone: browser
+
+  service:
+    type: ClusterIP # solo port-forward
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 384Mi

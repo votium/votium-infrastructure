@@ -33,3 +33,8 @@ variable "bastion_ecr_read_repositories" {
   type        = list(string)
   default     = ["votium/cc-*"]
 }
+
+variable "api_config_secret_name" {
+  description = "Nombre del secreto de configuración de Votium API en Secrets Manager"
+  type        = string
+}

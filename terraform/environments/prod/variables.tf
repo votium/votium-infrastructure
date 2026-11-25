@@ -130,3 +130,23 @@ variable "create_rds" {
   type        = bool
   default     = true
 }
+
+variable "graviton_min_size" {
+  type    = number
+  default = 2
+}
+
+variable "graviton_desired_size" {
+  type    = number
+  default = 2
+}
+
+variable "graviton_max_size" {
+  type    = number
+  default = 6
+}
+
+variable "graviton_disk_size" {
+  type    = number
+  default = 20
+}

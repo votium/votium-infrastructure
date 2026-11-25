@@ -78,10 +78,11 @@ module "security" {
 module "iam" {
   source = "../../modules/iam"
 
-  name                 = local.name
-  cluster_name         = var.cluster_name
-  kms_key_arn          = module.security.kms_key_arn
-  artifacts_bucket_arn = module.s3.bucket_arn
+  name                   = local.name
+  cluster_name           = var.cluster_name
+  kms_key_arn            = module.security.kms_key_arn
+  artifacts_bucket_arn   = module.s3.bucket_arn
+  api_config_secret_name = "votium/prod/api"
 }
 
 #------------------------------------------------------------------
@@ -145,7 +146,14 @@ module "eks" {
   node_max_size       = var.node_max_size
   node_disk_size      = var.node_disk_size
 
-  log_retention_days = var.eks_log_retention_days
+  graviton_min_size     = var.graviton_min_size
+  graviton_desired_size = var.graviton_desired_size
+  graviton_max_size     = var.graviton_max_size
+  graviton_disk_size    = var.graviton_disk_size
+
+  log_retention_days        = var.eks_log_retention_days
+  backend_role_arn          = module.iam.backend_role_arn
+  external_secrets_role_arn = module.iam.external_secrets_role_arn
 }
 
 
@@ -210,4 +218,12 @@ resource "aws_s3_object" "cluster_env" {
     ARTIFACTS_BUCKET=${module.s3.bucket_name}
     ECR_REGISTRY=${var.account_id}.dkr.ecr.${var.region}.amazonaws.com
   EOT
+}
+
+#------------------------------------------------------------------
+# Módulo Public Edge (ALB y certificados)
+#------------------------------------------------------------------
+module "public_edge" {
+  source   = "../../modules/public_edge"
+  alb_name = "votium-prod-public"
 }

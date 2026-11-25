@@ -21,3 +21,13 @@ output "ebs_csi_role_arn" {
 output "lb_controller_role_arn" {
   value = module.lb_controller_pod_identity.iam_role_arn
 }
+
+output "backend_role_arn" {
+  description = "IAM Role del backend para gestionar llaves de firma"
+  value       = module.backend_pod_identity.iam_role_arn
+}
+
+output "external_secrets_role_arn" {
+  description = "IAM Role de External Secrets Operator"
+  value       = module.external_secrets_pod_identity.iam_role_arn
+}

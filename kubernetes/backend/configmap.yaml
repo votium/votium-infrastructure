@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+  namespace: backend
+  labels:
+    app.kubernetes.io/name: backend
+    app.kubernetes.io/part-of: votium
+data:
+  NODE_ENV: "production"
+  PORT: "3000"
+
+  JWT_EXPIRES_IN: "3600"
+
+  SMTP_HOST: "smtp.gmail.com"
+  SMTP_PORT: "587"
+  SMTP_SECURE: "false"
+  EMAIL_FROM: "yancarojas2003@gmail.com"
+
+  AUTH_COOKIE_NAME: "access_token"
+  AUTH_COOKIE_SECURE: "true"
+  AUTH_COOKIE_SAMESITE: "lax"
+
+  CORS_ORIGINS: "https://votium.click"
+
+  KEY_STORE: "aws"
+
+  ELECTOR_DIRECT_LOGIN_ENABLED: "true"

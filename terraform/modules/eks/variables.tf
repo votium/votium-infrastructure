@@ -88,3 +88,44 @@ variable "log_retention_days" {
   type    = number
   default = 30
 }
+
+variable "backend_role_arn" {
+  description = "IAM Role asociado al ServiceAccount del backend"
+  type        = string
+}
+
+variable "external_secrets_role_arn" {
+  description = "IAM Role asociado al ServiceAccount de External Secrets Operator"
+  type        = string
+}
+
+# ------------------------------------------------------------------
+# Node group Graviton multi-AZ (m6g.medium)
+# ------------------------------------------------------------------
+
+variable "graviton_min_size" {
+  description = "Mínimo de nodos del grupo Graviton"
+  type        = number
+  default     = 2
+
+  validation {
+    condition     = var.graviton_min_size >= 2
+    error_message = "El grupo Graviton necesita al menos 2 nodos."
+  }
+}
+
+variable "graviton_desired_size" {
+  type    = number
+  default = 2
+}
+
+variable "graviton_max_size" {
+  type    = number
+  default = 6
+}
+
+variable "graviton_disk_size" {
+  description = "Volumen raíz (GB) de los nodos Graviton"
+  type        = number
+  default     = 20
+}

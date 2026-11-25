@@ -1,0 +1,29 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: fabric-writer
+  namespace: backend
+spec:
+  refreshInterval: 1h
+
+  secretStoreRef:
+    kind: SecretStore
+    name: aws-secretsmanager
+
+  target:
+    name: fabric-writer
+    creationPolicy: Owner
+    deletionPolicy: Retain
+
+  data:
+    - secretKey: api-identity.json
+      remoteRef:
+        key: votium/fabric/org1/api-identity
+
+    - secretKey: client-tls.json
+      remoteRef:
+        key: votium/fabric/org1/client-tls
+
+    - secretKey: connection.json
+      remoteRef:
+        key: votium/fabric/org1/connection

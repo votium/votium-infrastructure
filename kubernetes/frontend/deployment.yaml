@@ -36,7 +36,7 @@ spec:
               app: frontend
       containers:
         - name: frontend
-          image: 205080701190.dkr.ecr.us-east-1.amazonaws.com/votium/frontend:v1.0.7
+          image: 205080701190.dkr.ecr.us-east-1.amazonaws.com/votium/frontend:v1.0.8
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: frontend-limits
+  namespace: frontend
+spec:
+  limits:
+    - type: Container
+      defaultRequest: # request si no se declara
+        cpu: "50m"
+        memory: "64Mi"
+      default: # limit si no se declara
+        cpu: "200m"
+        memory: "128Mi"
+      min:
+        cpu: "10m"
+        memory: "32Mi"
+      max:
+        cpu: "500m"
+        memory: "256Mi"
+      maxLimitRequestRatio:
+        cpu: "8"
+        memory: "4"

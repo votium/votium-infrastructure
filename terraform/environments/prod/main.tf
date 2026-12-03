@@ -225,5 +225,5 @@ resource "aws_s3_object" "cluster_env" {
 #------------------------------------------------------------------
 module "public_edge" {
   source   = "../../modules/public_edge"
-  alb_name = "votium-prod-public"
+  alb_name = null
 }

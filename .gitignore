@@ -53,3 +53,7 @@ secrets.tfvars
 .idea/
 .vscode/
 .DS_Store
+
+cluster.env
+
+k8s/run/overlays/_tmp-*

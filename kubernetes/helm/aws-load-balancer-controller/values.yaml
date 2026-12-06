@@ -1,6 +1,6 @@
 clusterName: ${CLUSTER_NAME}
 region: ${AWS_REGION}
-vpcId: ${VPC_ID} # los nodos tienen IMDS con hop limit 1: el controlador no puede autodescubrirlo
+vpcId: ${VPC_ID}
 
 replicaCount: 2
 

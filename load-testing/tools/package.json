@@ -1,0 +1,13 @@
+{
+  "name": "load-testing-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "e2e": "node e2e-check.mjs",
+    "gen": "node gen-voters.mjs",
+    "csv": "node gen-csv.mjs"
+  },
+  "dependencies": {
+    "@cloudflare/blindrsa-ts": "^0.4.6"
+  }
+}

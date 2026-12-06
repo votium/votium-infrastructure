@@ -129,3 +129,37 @@ variable "graviton_disk_size" {
   type        = number
   default     = 20
 }
+
+# ------------------------------------------------------------------
+# Grupo de nodos para pruebas de carga (K6)
+# ------------------------------------------------------------------
+
+variable "loadtest_instance_types" {
+  description = "Tipos de instancia (Graviton, no burstable) del node group de pruebas de carga"
+  type        = list(string)
+  default     = ["c7g.xlarge"]
+}
+
+variable "loadtest_min_size" {
+  description = "Mínimo de nodos del grupo loadtest (0 para no pagar en reposo)"
+  type        = number
+  default     = 0
+}
+
+variable "loadtest_desired_size" {
+  description = "Nodos deseados del grupo loadtest al crearlo"
+  type        = number
+  default     = 0
+}
+
+variable "loadtest_max_size" {
+  description = "Máximo de nodos del grupo loadtest"
+  type        = number
+  default     = 2
+}
+
+variable "loadtest_disk_size" {
+  description = "Tamaño de disco (GiB) de los nodos loadtest"
+  type        = number
+  default     = 30
+}

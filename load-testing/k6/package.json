@@ -1,0 +1,14 @@
+{
+  "name": "load-testing-k6",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@cloudflare/blindrsa-ts": "0.4.6"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

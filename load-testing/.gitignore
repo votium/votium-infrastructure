@@ -1,0 +1,6 @@
+node_modules/
+build/
+data/users.json
+data/voters.json
+data/*.csv
+results/

@@ -1,0 +1,29 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: loadtest
+
+resources:
+  - job-load.yaml
+
+generatorOptions:
+  disableNameSuffixHash: true
+
+configMapGenerator:
+  - name: k6-scripts
+    files:
+      - ../../../scripts/dist/load.js
+      - ../../../scripts/dist/gen-voters.mjs
+  - name: k6-config
+    literals:
+      - ELECTION_ID=eleccion-2026
+      - COUNT=500
+      - PEAK_RATE=6
+      - RAMP=20s
+      - HOLD=40s
+      - READERS=5
+      - VOTER_OFFSET=0
+
+images:
+  - name: grafana/k6
+    newTag: "2.4.0"

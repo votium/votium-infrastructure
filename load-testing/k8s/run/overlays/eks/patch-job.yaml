@@ -1,0 +1,14 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: k6-load
+spec:
+  template:
+    spec:
+      nodeSelector:
+        workload: loadtest
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: loadtest
+          effect: NoSchedule

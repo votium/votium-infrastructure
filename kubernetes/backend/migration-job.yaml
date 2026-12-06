@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: backend-migrate-v1-0-0
+  name: backend-migrate-${BACKEND_VERSION_SLUG}
   namespace: backend
   labels:
     app.kubernetes.io/name: backend-migration
@@ -32,7 +32,7 @@ spec:
 
       containers:
         - name: migration
-          image: 205080701190.dkr.ecr.us-east-1.amazonaws.com/votium/backend:v1.0.1
+          image: ${ECR_REGISTRY}/votium/backend:${BACKEND_VERSION}
           imagePullPolicy: IfNotPresent
 
           command:

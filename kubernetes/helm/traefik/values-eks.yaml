@@ -19,7 +19,8 @@ ports:
   # "traefik" (admin) y "metrics" no se exponen en el Service por defecto
 
 service:
-  type: LoadBalancer
+  spec:
+    type: LoadBalancer
   annotations:
     service.beta.kubernetes.io/aws-load-balancer-type: external
     service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: ip
